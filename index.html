@@ -1,0 +1,518 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DaminTat — предзаказ еды без очереди</title>
+<meta name="description" content="Закажи обед заранее и забери к своему времени, без очереди.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;700;800&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#FFFBF2; --surface:#FFFFFF; --ink:#17211B; --muted:#5B655E; --line:#E7DFCC;
+  --mustard:#F3B61F; --mustard-soft:#FCEBB8; --green:#1E5B3F; --green-ink:#FFFBF2; --tomato:#D8432A;
+  --display:"Unbounded","Arial Black",system-ui,sans-serif; --body:"Manrope","Segoe UI",system-ui,sans-serif;
+  color-scheme:light;
+}
+@media (prefers-color-scheme: dark){
+  :root{
+    --bg:#111612; --surface:#1A221C; --ink:#F4F1E6; --muted:#A9B3AB; --line:#2C372F;
+    --mustard:#F5C443; --mustard-soft:#3A3115; --green:#2F8A61; --green-ink:#0E1A13; --tomato:#F06A52; color-scheme:dark;
+  }
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--ink);font-family:var(--body);font-size:17px;line-height:1.5}
+a{color:inherit}
+img{max-width:100%;display:block}
+h1,h2,h3{font-family:var(--display);margin:0;line-height:1.05;text-wrap:balance}
+p{margin:0}
+.wrap{max-width:1160px;margin:0 auto;padding:0 20px}
+:focus-visible{outline:3px solid var(--tomato);outline-offset:3px}
+[hidden]{display:none!important}
+
+.demo{background:var(--tomato);color:#fff;font-weight:700;font-size:14px;text-align:center;padding:8px 16px}
+.top{position:sticky;top:0;z-index:10;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+.top .wrap{display:flex;align-items:center;justify-content:space-between;gap:12px;height:64px}
+.logo{font-family:var(--display);font-weight:800;font-size:22px;text-decoration:none;display:flex;align-items:center;gap:10px;letter-spacing:-.02em}
+.logo i{display:inline-grid;place-items:center;width:34px;height:34px;border-radius:10px;background:var(--mustard);color:#17211B;font-style:normal;font-size:16px;transform:rotate(-6deg)}
+.nav{display:flex;gap:18px;font-weight:700;font-size:15px}
+.nav a{text-decoration:none;color:var(--muted)}
+.nav a:hover{color:var(--ink)}
+.cartbtn{font:inherit;font-weight:700;border:2px solid var(--ink);background:var(--surface);color:var(--ink);border-radius:99px;padding:8px 16px;display:flex;gap:8px;align-items:center;cursor:pointer;text-decoration:none;white-space:nowrap}
+.cartbtn b{background:var(--tomato);color:#fff;border-radius:99px;min-width:24px;height:24px;display:inline-grid;place-items:center;font-size:13px;padding:0 6px}
+
+.last{background:var(--green);color:var(--green-ink);font-size:15px}
+.last .wrap{display:flex;gap:10px;align-items:center;justify-content:space-between;padding:10px 20px;flex-wrap:wrap}
+.last b{font-family:var(--display)}
+.last button{font:inherit;font-size:13px;font-weight:700;background:transparent;color:inherit;border:1.5px solid currentColor;border-radius:99px;padding:3px 10px;cursor:pointer}
+
+.hero{padding:48px 0 44px}
+.hero .wrap{display:grid;grid-template-columns:1.1fr .9fr;gap:40px;align-items:center}
+.eyebrow{font-weight:800;font-size:14px;letter-spacing:.12em;text-transform:uppercase;color:var(--green)}
+.hero h1{font-size:clamp(38px,6vw,76px);font-weight:800;letter-spacing:-.03em;margin:14px 0 18px}
+.hero h1 em{font-style:normal;background:var(--mustard);color:#17211B;padding:0 .12em;border-radius:.12em;box-decoration-break:clone;-webkit-box-decoration-break:clone}
+.hero .lead{font-size:20px;color:var(--muted);max-width:30em}
+.cta{display:flex;gap:12px;flex-wrap:wrap;margin-top:28px;align-items:center}
+.btn{font:inherit;font-weight:700;font-size:17px;border-radius:14px;padding:16px 24px;border:2px solid var(--ink);background:var(--ink);color:var(--bg);cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;gap:10px}
+.btn.alt{background:transparent;color:var(--ink)}
+.btn:disabled{opacity:.5;cursor:wait}
+.stat{display:flex;gap:10px;align-items:baseline;color:var(--muted);font-size:15px}
+.stat b{font-family:var(--display);font-size:28px;color:var(--ink);white-space:nowrap}
+.heroart{position:relative}
+.heroart .photo{border-radius:26px;overflow:hidden;border:3px solid var(--ink);transform:rotate(2deg);box-shadow:10px 12px 0 var(--mustard)}
+.heroart .photo img{width:100%;height:340px;object-fit:cover}
+.ticket{position:absolute;left:-26px;bottom:-30px;background:var(--surface);color:var(--ink);border:2px solid var(--ink);border-radius:14px;padding:14px 18px;transform:rotate(-5deg);box-shadow:6px 6px 0 var(--green);min-width:200px}
+.ticket small{display:block;font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);font-weight:700}
+.ticket strong{font-family:var(--display);font-size:34px;letter-spacing:-.02em;white-space:nowrap}
+.ticket span{font-size:14px;color:var(--green);font-weight:700}
+
+.band{background:var(--green);color:var(--green-ink);border-block:3px solid var(--ink)}
+.band .wrap{display:flex;gap:28px;justify-content:space-between;flex-wrap:wrap;padding:14px 20px;font-family:var(--display);font-weight:700;font-size:15px;letter-spacing:.04em;text-transform:uppercase}
+.band span::before{content:"✦ ";color:var(--mustard)}
+
+section.block{padding:64px 0}
+.sechead{display:flex;justify-content:space-between;align-items:end;gap:20px;flex-wrap:wrap;margin-bottom:28px}
+.sechead h2{font-size:clamp(28px,4vw,44px);font-weight:800;letter-spacing:-.02em}
+.sechead p{color:var(--muted);max-width:30em}
+.kicker{font-family:var(--display);font-weight:800;color:var(--tomato);font-size:15px;letter-spacing:.06em;margin-bottom:10px;display:block}
+
+.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.step{background:var(--surface);border:2px solid var(--ink);border-radius:20px;padding:22px;display:flex;flex-direction:column;gap:10px}
+.step .n{font-family:var(--display);font-weight:800;font-size:40px;color:var(--tomato);line-height:1}
+.step h3{font-size:20px}
+.step p{color:var(--muted)}
+
+/* points */
+.points{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+.point{font:inherit;color:inherit;text-align:left;background:var(--surface);border:2px solid var(--ink);border-radius:22px;overflow:hidden;display:flex;flex-direction:column;cursor:pointer;padding:0}
+.point img{width:100%;height:160px;object-fit:cover;border-bottom:2px solid var(--ink)}
+.point .pb{padding:16px 18px 18px;display:flex;flex-direction:column;gap:6px}
+.point h3{font-size:20px}
+.point .meta{color:var(--muted);font-size:14px}
+.point .sel{margin-top:6px;align-self:flex-start;font-size:13px;font-weight:800;padding:4px 12px;border-radius:99px;border:2px solid var(--ink)}
+.point[aria-pressed="true"]{box-shadow:6px 6px 0 var(--mustard)}
+.point[aria-pressed="true"] .sel{background:var(--mustard);color:#17211B}
+.point.join{border-style:dashed;background:transparent;justify-content:center;align-items:flex-start;padding:22px;gap:10px;text-decoration:none;min-height:260px}
+.point.join .plus{font-family:var(--display);font-size:44px;line-height:1;color:var(--green)}
+
+/* menu */
+.menu{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+.item{background:var(--surface);border:2px solid var(--ink);border-radius:22px;overflow:hidden;display:flex;flex-direction:column}
+.item .art{height:150px;display:grid;place-items:center;border-bottom:2px dashed var(--line)}
+.item .art svg{width:86%;height:auto}
+.item .body{padding:16px 18px 18px;display:flex;flex-direction:column;gap:12px;flex:1}
+.item h3{font-size:19px}
+.item .ru{color:var(--muted);font-size:14px}
+.item .foot{display:flex;justify-content:space-between;align-items:center;margin-top:auto;gap:8px}
+.price{font-family:var(--display);font-weight:700;font-size:22px;white-space:nowrap}
+.stepper{display:flex;align-items:center;gap:6px}
+.stepper button{font:inherit;font-weight:800;font-size:20px;width:40px;height:40px;border-radius:12px;border:2px solid var(--ink);background:var(--surface);color:var(--ink);cursor:pointer}
+.stepper button.add{width:auto;padding:0 16px;font-size:15px;background:var(--mustard);color:#17211B;white-space:nowrap}
+.stepper output{min-width:28px;text-align:center;font-weight:800;font-variant-numeric:tabular-nums}
+
+.gallery{display:grid;grid-template-columns:1.3fr 1fr 1fr;gap:16px}
+.gallery figure{margin:0;border-radius:22px;overflow:hidden;border:2px solid var(--ink);position:relative;background:var(--surface)}
+.gallery img{width:100%;height:380px;object-fit:cover}
+.gallery figcaption{position:absolute;left:12px;bottom:12px;background:var(--bg);color:var(--ink);border:2px solid var(--ink);border-radius:99px;padding:4px 12px;font-size:13px;font-weight:700}
+
+/* order */
+.orderwrap{display:grid;grid-template-columns:1fr 1fr;gap:24px;align-items:start}
+.receipt{background:var(--surface);border:2px solid var(--ink);border-radius:20px;padding:24px;position:relative;margin-bottom:12px}
+.receipt::after{content:"";position:absolute;left:18px;right:18px;bottom:-10px;height:10px;background:radial-gradient(circle at 8px 0,transparent 7px,var(--surface) 7.5px) 0 0/16px 10px repeat-x}
+.receipt h3{font-size:20px;margin-bottom:4px}
+.receipt .from{color:var(--muted);font-size:14px;margin-bottom:14px}
+.lines{display:flex;flex-direction:column;gap:8px;min-height:40px}
+.line{display:flex;justify-content:space-between;gap:12px;font-variant-numeric:tabular-nums}
+.line span:first-child{color:var(--muted)}
+.empty{color:var(--muted);font-size:15px}
+.total{display:flex;justify-content:space-between;border-top:2px dashed var(--line);margin-top:14px;padding-top:14px;font-family:var(--display);font-weight:700;font-size:24px}
+form.card{background:var(--surface);border:2px solid var(--ink);border-radius:20px;padding:24px;display:flex;flex-direction:column;gap:18px}
+label,.lbl{font-weight:700;font-size:15px;display:flex;flex-direction:column;gap:8px}
+input,select,textarea{font:inherit;font-size:17px;padding:13px 14px;border-radius:12px;border:2px solid var(--line);background:var(--bg);color:var(--ink);width:100%}
+textarea{min-height:90px;resize:vertical}
+input:focus,select:focus,textarea:focus{border-color:var(--ink);outline:none}
+.hp{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{font:inherit;font-weight:700;font-size:15px;padding:9px 14px;border-radius:99px;border:2px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer;font-variant-numeric:tabular-nums}
+.chip[aria-pressed="true"]{border-color:var(--ink);background:var(--mustard);color:#17211B}
+.pay{display:grid;gap:8px}
+.pay label{flex-direction:row;align-items:center;gap:10px;font-weight:600;border:2px solid var(--line);border-radius:12px;padding:12px 14px;background:var(--bg);cursor:pointer}
+.pay input{width:auto;accent-color:var(--green)}
+.note{font-size:13px;color:var(--muted);font-weight:500}
+.err{color:var(--tomato);font-weight:700;font-size:15px}
+.err:empty{display:none}
+.done{background:var(--green);color:var(--green-ink);border:2px solid var(--ink);border-radius:20px;padding:28px;display:flex;flex-direction:column;gap:10px;align-items:flex-start}
+.done strong{font-family:var(--display);font-size:clamp(40px,11vw,56px);letter-spacing:-.03em;line-height:1;color:var(--mustard);white-space:nowrap}
+.done p{opacity:.92}
+.done .btn{border-color:var(--green-ink);color:var(--green-ink);background:transparent}
+
+/* partners */
+.partner{display:grid;grid-template-columns:1fr 1fr;gap:24px;align-items:start}
+.pitch{background:var(--mustard);color:#17211B;border:2px solid var(--ink);border-radius:22px;padding:28px;display:flex;flex-direction:column;gap:16px}
+.pitch h3{font-size:clamp(24px,3vw,32px)}
+.pitch ul{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:12px}
+.pitch li{display:flex;gap:12px;font-weight:600}
+.pitch li::before{content:"✦";color:var(--green);font-size:18px;line-height:1.4}
+
+footer{border-top:3px solid var(--ink);padding:28px 0 40px;color:var(--muted);font-size:14px}
+footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
+
+@media (max-width:900px){
+  .hero .wrap,.orderwrap,.partner{grid-template-columns:1fr}
+  .heroart{margin:10px 10px 30px}
+  .menu,.steps,.points{grid-template-columns:1fr 1fr}
+  .gallery{grid-template-columns:1fr 1fr}
+  .gallery figure:first-child{grid-column:1/-1}
+  .gallery img{height:260px}
+  .nav{display:none}
+}
+@media (max-width:560px){
+  .menu,.steps,.points{grid-template-columns:1fr}
+  .heroart .photo img{height:240px}
+  .ticket{left:-6px}
+  .point.join{min-height:0}
+}
+@media (prefers-reduced-motion: no-preference){
+  .item,.btn,.chip,.point{transition:transform .15s,box-shadow .15s}
+  .btn:hover:not(:disabled),.item:hover,.point:hover{transform:translateY(-2px)}
+  .bump{animation:bump .3s}
+  @keyframes bump{50%{transform:scale(1.15)}}
+}
+</style>
+</head>
+<body>
+<div class="demo" id="demoBar" hidden>Демо-режим: сервер заказов ещё не подключён, заказы никуда не отправляются.</div>
+<header class="top"><div class="wrap">
+  <a class="logo" href="#top"><i>D</i>DaminTat</a>
+  <nav class="nav" aria-label="Разделы"><a href="#points">Точки</a><a href="#menu">Меню</a><a href="#partners">Для кафе</a></nav>
+  <a class="cartbtn" href="#order">Заказ <b id="cartCount">0</b></a>
+</div></header>
+<div class="last" id="lastBar" hidden><div class="wrap"><span id="lastText"></span><button type="button" id="lastHide">Скрыть</button></div></div>
+
+<main id="top">
+<section class="hero"><div class="wrap">
+  <div>
+    <p class="eyebrow">Предзаказ еды у университета</p>
+    <h1>Обед ждёт тебя. <em>Не наоборот.</em></h1>
+    <p class="lead">Закажи заранее между парами, выбери время и забери по номеру. Без очереди и без доплаты за доставку.</p>
+    <div class="cta">
+      <a class="btn" href="#points">Заказать →</a>
+      <div class="stat"><b>28 c</b> медианное время заказа в нашем тесте с 10 пользователями</div>
+    </div>
+  </div>
+  <div class="heroart">
+    <div class="photo"><img src="lineup.webp" alt="Пять сэндвичей и хот-догов DamTat в упаковке"></div>
+    <div class="ticket" aria-hidden="true"><small>Так выглядит номер</small><strong>№ D-047</strong><br><span>Готов к 12:40 · без очереди</span></div>
+  </div>
+</div></section>
+
+<div class="band"><div class="wrap"><span>Заказ за минуту</span><span>Готово к твоему времени</span><span>Без доставки и наценки</span><span>Забрал и пошёл</span></div></div>
+
+<section class="block"><div class="wrap">
+  <div class="sechead"><h2>Как это работает</h2><p>Без регистрации и приложений. Только имя, телефон и время.</p></div>
+  <div class="steps">
+    <div class="step"><span class="n">01</span><h3>Выбери точку и еду</h3><p>Кафе и точки рядом с университетом — в одном месте.</p></div>
+    <div class="step"><span class="n">02</span><h3>Укажи время</h3><p>Заказ сразу уходит на точку, там собирают его к твоему времени.</p></div>
+    <div class="step"><span class="n">03</span><h3>Забери по номеру</h3><p>Назови номер, оплати на месте Kaspi или наличными. Очередь — мимо.</p></div>
+  </div>
+</div></section>
+
+<section class="block" id="points" style="padding-top:8px"><div class="wrap">
+  <div class="sechead"><div><span class="kicker">Шаг 1</span><h2>Где заказать</h2></div><p>Мы только запускаемся: сейчас одна точка, новые добавляем по мере подключения.</p></div>
+  <div class="points" id="pointGrid"></div>
+</div></section>
+
+<section class="block" id="menu" style="padding-top:8px"><div class="wrap">
+  <div class="sechead"><div><span class="kicker">Шаг 2</span><h2 id="menuTitle">Меню</h2></div><p id="menuNote"></p></div>
+  <div class="menu" id="menuGrid"></div>
+</div></section>
+
+<section class="block" style="padding-top:8px" id="galleryBlock"><div class="wrap">
+  <div class="sechead"><h2>Настоящие фото, не рендеры</h2><p>Так продукт выглядит на витрине, в собранном заказе и у кассы.</p></div>
+  <div class="gallery">
+    <figure><img src="freezer.webp" alt="Ряд сэндвичей DamTat в витрине" style="object-position:center 60%" loading="lazy"><figcaption>На витрине</figcaption></figure>
+    <figure><img src="basket.webp" alt="Корзина с сэндвичами и хот-догами DamTat" loading="lazy"><figcaption>Собранный заказ</figcaption></figure>
+    <figure><img src="shelf.webp" alt="Стопка сэндвичей DamTat у кассы" loading="lazy"><figcaption>У кассы</figcaption></figure>
+  </div>
+</div></section>
+
+<section class="block" id="order" style="padding-top:8px"><div class="wrap">
+  <div class="sechead"><div><span class="kicker">Шаг 3</span><h2>Твой заказ</h2></div><p>Оплата при получении. Номер заказа придёт сразу после отправки.</p></div>
+  <div class="orderwrap">
+    <div class="receipt" aria-live="polite">
+      <h3>Чек</h3>
+      <p class="from" id="receiptFrom"></p>
+      <div class="lines" id="lines"></div>
+      <div class="total"><span>Итого</span><span id="total">0 ₸</span></div>
+    </div>
+    <div id="formSlot">
+      <form class="card" id="orderForm" novalidate>
+        <label for="place">Где забрать<select id="place"></select></label>
+        <div class="lbl" id="slotLbl">Когда забрать<div class="chips" id="slots" role="group" aria-labelledby="slotLbl"></div></div>
+        <label for="nm">Имя<input id="nm" autocomplete="given-name" maxlength="40" placeholder="Как тебя позвать"></label>
+        <label for="ph">Телефон<input id="ph" inputmode="tel" autocomplete="tel" maxlength="20" placeholder="+7 7__ ___ __ __"></label>
+        <div class="lbl" id="payLbl">Оплата при получении<div class="pay" role="radiogroup" aria-labelledby="payLbl" id="payBox"></div></div>
+        <label class="hp" aria-hidden="true">Сайт<input id="hp1" tabindex="-1" autocomplete="off"></label>
+        <p class="note">Имя и телефон нужны только чтобы выдать заказ и связаться, если что-то изменится.</p>
+        <p class="err" id="err" aria-live="assertive"></p>
+        <button class="btn" type="submit" id="submitBtn">Отправить заказ</button>
+      </form>
+    </div>
+  </div>
+</div></section>
+
+<section class="block" id="partners"><div class="wrap">
+  <div class="sechead"><h2>Для кафе и столовых</h2><p>Хотите получать заказы заранее? Подключим вашу точку к DaminTat.</p></div>
+  <div class="partner">
+    <div class="pitch">
+      <h3>Заказы до того, как выстроилась очередь</h3>
+      <ul>
+        <li>Заказ приходит заранее с точным временем — вы готовите без спешки.</li>
+        <li>Клиент забирает и уходит, не стоит в общей очереди.</li>
+        <li>Без курьеров: клиент приходит сам.</li>
+        <li>Сейчас условия обсуждаем с каждой точкой лично.</li>
+      </ul>
+    </div>
+    <div id="partnerSlot">
+      <form class="card" id="partnerForm" novalidate>
+        <label for="pPlace">Название заведения<input id="pPlace" maxlength="60" placeholder="Например, кафе у корпуса"></label>
+        <label for="pName">Контактное лицо<input id="pName" maxlength="40" autocomplete="name"></label>
+        <label for="pPhone">Телефон<input id="pPhone" inputmode="tel" maxlength="20" autocomplete="tel" placeholder="+7 7__ ___ __ __"></label>
+        <label for="pAddr">Адрес или ориентир<input id="pAddr" maxlength="100"></label>
+        <label for="pNote">Комментарий (необязательно)<textarea id="pNote" maxlength="400" placeholder="Сколько гостей в обед, есть ли очереди"></textarea></label>
+        <label class="hp" aria-hidden="true">Сайт<input id="hp2" tabindex="-1" autocomplete="off"></label>
+        <p class="err" id="pErr" aria-live="assertive"></p>
+        <button class="btn" type="submit" id="pBtn">Оставить заявку</button>
+      </form>
+    </div>
+  </div>
+</div></section>
+</main>
+
+<footer><div class="wrap">
+  <span>DaminTat · предзаказ еды без очереди · Алматы · MVP v3, декабрь 2026</span>
+  <a href="#partners">Подключить своё кафе</a>
+</div></footer>
+
+<script>
+/* ===================== НАСТРОЙКИ — меняй здесь ===================== */
+const CONFIG = {
+  // URL веб-приложения Google Apps Script (Deploy → Web app). Пусто = демо-режим.
+  endpoint: "",
+  leadMinutes: 20,   // через сколько минут самый ранний слот
+  slotStep: 15,      // шаг слотов, минут
+  slotsShown: 8
+};
+const POINTS = [
+  {
+    id: "damtat",
+    name: "DamTat",
+    tag: "Сэндвичи и хот-доги · халяль",
+    photo: "lineup.webp",
+    places: ["Narxoz — главный вход"],          // ПРОВЕРЬ: реальное место выдачи
+    open: 10, close: 18,                          // часы выдачи
+    pay: [["kaspi","Kaspi перевод или QR"],["cash","Наличными"]],
+    menu: [
+      { id:"chicken", name:"Курица", en:"Chicken", price:1500, fill:["#F1D9A6","#8DBF5A","#E8C36A"] },
+      { id:"beef", name:"Говяжья колбаса", en:"Beef sausage", price:1600, fill:["#C9473A","#8DBF5A","#F3D27A"] },
+      { id:"promax", name:"ProMax", en:"ProMax · флагман меню", price:1900, fill:["#C9473A","#E9A54B","#8DBF5A","#F3D27A"], star:true },
+      { id:"breast", name:"Куриная грудка", en:"Chicken breast", price:1800, fill:["#EBCB97","#8DBF5A","#D8432A"] },
+      { id:"hunter", name:"Охотничий", en:"Hunter’s", price:1700, fill:["#8E3B2E","#F3B61F"], hot:true },
+      { id:"hotdog", name:"Хот-дог", en:"Hot dog", price:1200, fill:["#B8452F","#F3B61F"], hot:true }
+    ]
+  }
+];
+/* =================================================================== */
+
+const $ = id => document.getElementById(id);
+const fmt = n => n.toLocaleString("ru-RU").replace(/\s/g," ") + " ₸";
+const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const store = {
+  get(k){ try { return JSON.parse(localStorage.getItem(k)); } catch(e){ return null; } },
+  set(k,v){ try { localStorage.setItem(k, JSON.stringify(v)); } catch(e){} },
+  del(k){ try { localStorage.removeItem(k); } catch(e){} }
+};
+const LIVE = !!CONFIG.endpoint;
+$("demoBar").hidden = LIVE;
+
+let point = POINTS[0];
+let cart = {};
+let firstAdd = null;
+let slot = null;
+
+/* ---------- точки ---------- */
+function renderPoints(){
+  $("pointGrid").innerHTML = POINTS.map(p => `
+    <button type="button" class="point" data-id="${p.id}" aria-pressed="${p.id===point.id}">
+      <img src="${p.photo}" alt="">
+      <span class="pb"><h3>${esc(p.name)}</h3><span class="meta">${esc(p.tag)}</span>
+      <span class="meta">${esc(p.places[0])} · ${p.open}:00–${p.close}:00</span>
+      <span class="sel">${p.id===point.id ? "Выбрано" : "Выбрать"}</span></span>
+    </button>`).join("") + `
+    <a class="point join" href="#partners"><span class="plus">+</span><h3>Здесь может быть ваше кафе</h3><span class="meta">Оставьте заявку — подключим к предзаказу.</span></a>`;
+  document.querySelectorAll(".point[data-id]").forEach(b => b.onclick = () => selectPoint(b.dataset.id));
+}
+function selectPoint(id){
+  if(id === point.id){ location.hash = "#menu"; return; }
+  point = POINTS.find(p => p.id === id); cart = {}; firstAdd = null;
+  renderPoints(); renderMenu(); renderReceipt(); renderForm(); location.hash = "#menu";
+}
+
+/* ---------- меню ---------- */
+function art(m){
+  const layers = m.fill.map((c,i) => m.hot
+    ? `<rect x="40" y="${50+i*4}" width="220" height="${i===0?26:6}" rx="13" fill="${c}"/>`
+    : `<rect x="34" y="${48+i*9}" width="232" height="10" rx="5" fill="${c}"/>`).join("");
+  return `<svg viewBox="0 0 300 130" aria-hidden="true">
+    <rect x="18" y="72" width="264" height="40" rx="20" fill="#E3A85A" stroke="#17211B" stroke-width="3"/>${layers}
+    <path d="M22 60 Q22 22 70 20 L230 20 Q278 22 278 60 Z" fill="#EDB86A" stroke="#17211B" stroke-width="3"/>
+    <g fill="#FFF3D6"><ellipse cx="90" cy="36" rx="4" ry="2"/><ellipse cx="140" cy="30" rx="4" ry="2"/><ellipse cx="190" cy="38" rx="4" ry="2"/><ellipse cx="230" cy="32" rx="4" ry="2"/></g></svg>`;
+}
+function renderMenu(){
+  $("menuTitle").textContent = "Меню · " + point.name;
+  $("menuNote").textContent = "Цены в тенге. Оплата при получении.";
+  $("menuGrid").innerHTML = point.menu.map(m => `
+    <article class="item">
+      <div class="art" style="background:${m.star?"var(--mustard-soft)":"transparent"}">${art(m)}</div>
+      <div class="body">
+        <div><h3>${esc(m.name)}</h3><p class="ru">${esc(m.en)}</p></div>
+        <div class="foot"><span class="price">${fmt(m.price)}</span><div class="stepper" data-id="${m.id}"></div></div>
+      </div>
+    </article>`).join("");
+  point.menu.forEach(m => renderStepper(m.id));
+  $("galleryBlock").hidden = point.id !== "damtat";
+}
+function renderStepper(id){
+  const el = document.querySelector(`.stepper[data-id="${id}"]`); if(!el) return;
+  const q = cart[id] || 0; const m = point.menu.find(x => x.id === id);
+  el.innerHTML = q === 0
+    ? `<button type="button" class="add" aria-label="Добавить ${esc(m.name)}">+ В заказ</button>`
+    : `<button type="button" aria-label="Убрать один ${esc(m.name)}">−</button><output aria-live="polite">${q}</output><button type="button" aria-label="Добавить ещё ${esc(m.name)}">+</button>`;
+  const b = el.querySelectorAll("button");
+  if(q === 0) b[0].onclick = () => change(id, 1);
+  else { b[0].onclick = () => change(id, -1); b[1].onclick = () => change(id, 1); }
+}
+function change(id, d){
+  if(!firstAdd && d > 0) firstAdd = Date.now();
+  cart[id] = Math.min(20, Math.max(0, (cart[id] || 0) + d)); if(!cart[id]) delete cart[id];
+  renderStepper(id); renderReceipt();
+  const c = $("cartCount"); c.classList.remove("bump"); void c.offsetWidth; c.classList.add("bump");
+}
+function lines(){ return Object.entries(cart).map(([id,q]) => { const m = point.menu.find(x => x.id === id); return { id, name:m.name, qty:q, price:m.price }; }); }
+function totals(){ return lines().reduce((a,l) => ({ n:a.n+l.qty, sum:a.sum+l.qty*l.price }), { n:0, sum:0 }); }
+function renderReceipt(){
+  const { n, sum } = totals();
+  $("cartCount").textContent = n;
+  $("receiptFrom").textContent = point.name + " · " + point.tag;
+  $("lines").innerHTML = n ? lines().map(l => `<div class="line"><span>${esc(l.name)} × ${l.qty}</span><span>${fmt(l.qty*l.price)}</span></div>`).join("")
+    : `<p class="empty">Пока пусто. Добавь что-нибудь из меню выше.</p>`;
+  $("total").textContent = fmt(sum);
+}
+
+/* ---------- форма заказа ---------- */
+function pad(n){ return String(n).padStart(2,"0"); }
+function renderSlots(){
+  const t = new Date(Date.now() + CONFIG.leadMinutes*60000);
+  t.setMinutes(Math.ceil(t.getMinutes()/CONFIG.slotStep)*CONFIG.slotStep, 0, 0);
+  const today = new Date(); let day = "сегодня";
+  if(t.getHours() >= point.close || t.getDate() !== today.getDate()){ if(t.getDate() === today.getDate()) t.setDate(t.getDate()+1); t.setHours(point.open,0,0,0); day = "завтра"; }
+  else if(t.getHours() < point.open){ t.setHours(point.open,0,0,0); }
+  const out = [];
+  for(let i = 0; i < CONFIG.slotsShown && (t.getHours() < point.close); i++){
+    out.push({ label:`${pad(t.getHours())}:${pad(t.getMinutes())}`, day, iso:`${t.getFullYear()}-${pad(t.getMonth()+1)}-${pad(t.getDate())} ${pad(t.getHours())}:${pad(t.getMinutes())}` });
+    t.setMinutes(t.getMinutes()+CONFIG.slotStep);
+  }
+  slot = out[0];
+  const box = $("slots");
+  box.innerHTML = out.map((s,i) => `<button type="button" class="chip" aria-pressed="${i===0}" data-i="${i}">${s.label}${i===0?" · "+s.day:""}</button>`).join("");
+  box.querySelectorAll(".chip").forEach(b => b.onclick = () => { slot = out[+b.dataset.i]; box.querySelectorAll(".chip").forEach(x => x.setAttribute("aria-pressed", x === b)); });
+}
+function renderForm(){
+  $("place").innerHTML = point.places.map(p => `<option>${esc(p)}</option>`).join("");
+  $("payBox").innerHTML = point.pay.map(([v,l],i) => `<label><input type="radio" name="pay" value="${v}" ${i===0?"checked":""}> ${esc(l)}</label>`).join("");
+  renderSlots();
+}
+function normPhone(raw){
+  let d = raw.replace(/\D/g,"");
+  if(d.length === 11 && d[0] === "8") d = "7" + d.slice(1);
+  if(d.length === 10) d = "7" + d;
+  return d.length === 11 && d[0] === "7" ? "+" + d : null;
+}
+async function send(payload){
+  if(!LIVE){ await new Promise(r => setTimeout(r, 400)); return { ok:true, demo:true, num:"DEMO" }; }
+  const res = await fetch(CONFIG.endpoint, { method:"POST", body:JSON.stringify(payload) });
+  const data = await res.json();
+  if(!data.ok) throw new Error(data.error || "server");
+  return data;
+}
+
+$("orderForm").onsubmit = async (e) => {
+  e.preventDefault();
+  const err = $("err"); const { n, sum } = totals();
+  const nm = $("nm").value.trim(); const ph = normPhone($("ph").value);
+  if(!n){ err.textContent = "Добавь хотя бы одну позицию из меню."; return; }
+  if(!slot){ err.textContent = "Нет свободного времени выдачи — попробуй позже."; return; }
+  if(!nm){ err.textContent = "Напиши имя — по нему отдадут заказ."; $("nm").focus(); return; }
+  if(!ph){ err.textContent = "Телефон в формате +7 7XX XXX XX XX."; $("ph").focus(); return; }
+  err.textContent = "";
+  const payLbl = point.pay.find(p => p[0] === document.querySelector('input[name="pay"]:checked').value)[1];
+  const payload = {
+    type:"order", point:point.name, items:lines(), qty:n, total:sum, name:nm, phone:ph,
+    place:$("place").value, pickupAt:slot.iso, slotLabel:`${slot.label} ${slot.day}`, pay:payLbl,
+    secs: firstAdd ? Math.round((Date.now() - firstAdd)/1000) : "", hp:$("hp1").value
+  };
+  const btn = $("submitBtn"); btn.disabled = true; btn.textContent = "Отправляем…";
+  try {
+    const r = await send(payload);
+    const summary = `${n} шт. на ${fmt(sum)} · ${payload.place} · ${payload.slotLabel}`;
+    if(!r.demo) store.set("dt_last", { num:r.num, text:summary, point:point.name, at:Date.now() });
+    $("formSlot").innerHTML = `<div class="done" role="status">
+      <span>${r.demo ? "Демо: заказ не отправлен" : "Заказ отправлен на точку"}</span>
+      <strong>№ ${esc(r.num)}</strong>
+      <p>${esc(summary)}.</p>
+      <p>${r.demo ? "Сервер заказов не подключён, поэтому номер ненастоящий." : `Подойди к ${esc(payload.slotLabel)}, назови номер и оплати (${esc(payLbl)}). Сделай скриншот этого экрана.`}</p>
+      <button class="btn" type="button" id="again">Новый заказ</button></div>`;
+    $("again").onclick = () => location.reload();
+    renderLast();
+  } catch(ex){
+    err.textContent = "Не получилось отправить заказ. Проверь интернет и нажми ещё раз.";
+    btn.disabled = false; btn.textContent = "Отправить заказ";
+  }
+};
+
+/* ---------- заявка кафе ---------- */
+$("partnerForm").onsubmit = async (e) => {
+  e.preventDefault();
+  const err = $("pErr");
+  const place = $("pPlace").value.trim(), name = $("pName").value.trim(), phone = normPhone($("pPhone").value);
+  if(!place){ err.textContent = "Напишите название заведения."; $("pPlace").focus(); return; }
+  if(!name){ err.textContent = "Как к вам обращаться?"; $("pName").focus(); return; }
+  if(!phone){ err.textContent = "Телефон в формате +7 7XX XXX XX XX."; $("pPhone").focus(); return; }
+  err.textContent = "";
+  const btn = $("pBtn"); btn.disabled = true; btn.textContent = "Отправляем…";
+  try {
+    const r = await send({ type:"partner", place, name, phone, address:$("pAddr").value.trim(), note:$("pNote").value.trim(), hp:$("hp2").value });
+    $("partnerSlot").innerHTML = `<div class="done" role="status"><span>${r.demo ? "Демо: заявка не отправлена" : "Заявка отправлена"}</span>
+      <strong>Спасибо!</strong><p>${r.demo ? "Сервер заказов не подключён." : "Мы свяжемся с вами по телефону."}</p></div>`;
+  } catch(ex){
+    err.textContent = "Не получилось отправить. Проверьте интернет и попробуйте ещё раз.";
+    btn.disabled = false; btn.textContent = "Оставить заявку";
+  }
+};
+
+/* ---------- последний заказ ---------- */
+function renderLast(){
+  const l = store.get("dt_last");
+  if(!l || Date.now() - l.at > 24*3600*1000){ $("lastBar").hidden = true; return; }
+  $("lastText").innerHTML = `Твой заказ <b>№ ${esc(l.num)}</b> · ${esc(l.point)} · ${esc(l.text)}`;
+  $("lastBar").hidden = false;
+}
+$("lastHide").onclick = () => { store.del("dt_last"); renderLast(); };
+
+renderPoints(); renderMenu(); renderReceipt(); renderForm(); renderLast();
+</script>
+</body>
+</html>
